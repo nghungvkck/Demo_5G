@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AquaTwin 5G · Bản demo</title>
+<link rel="stylesheet" href="./dashboard.css">
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" hidden>
+  <symbol id="icon-signal" viewBox="0 0 24 24">
+    <path fill="currentColor" stroke="none" d="M2 16h3v5H2zm5-4h3v9H7zm5-4h3v13h-3zm5-5h3v18h-3z"/>
+  </symbol>
+  <symbol id="icon-pin" viewBox="0 0 24 24">
+    <path fill="currentColor" stroke="none" fill-rule="evenodd" d="M12 2a8 8 0 0 0-8 8c0 5.1 8 12 8 12s8-6.9 8-12a8 8 0 0 0-8-8Zm0 5a3 3 0 1 1 0 6 3 3 0 0 1 0-6Z"/>
+  </symbol>
+  <symbol id="icon-solar" viewBox="0 0 24 24">
+    <path d="M13 8a4 4 0 0 1 7.5 1.9M17 2v1m5 2-1 1M5 10h13l2 9H3zm1 4h12M9 10l-1 9m6-9 1 9m-4 0v3m-3 0h6"/>
+  </symbol>
+  <symbol id="icon-battery" viewBox="0 0 24 24">
+    <rect x="2" y="6" width="18" height="12" rx="2"/>
+    <path d="M23 10v4"/>
+    <rect x="5" y="9" width="12" height="6" rx="1" fill="currentColor" stroke="none"/>
+  </symbol>
+  <symbol id="icon-water" viewBox="0 0 24 24">
+    <path d="M2 7c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 5 2M2 13c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 5 2M2 19c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 5 2"/>
+  </symbol>
+  <symbol id="icon-video" viewBox="0 0 24 24">
+    <path fill="currentColor" stroke="none" fill-rule="evenodd" d="M4 5h10a2 2 0 0 1 2 2v2l5-3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1l-5-3v2a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Zm3 3 6 4-6 4V8Z"/>
+  </symbol>
+  <symbol id="icon-brain" viewBox="0 0 24 24">
+    <path d="M12 5a3 3 0 0 0-6-.3 4 4 0 0 0-2 6.6 4 4 0 0 0 1.1 6.5A3.5 3.5 0 0 0 12 19Zm0 0a3 3 0 0 1 6-.3 4 4 0 0 1 2 6.6 4 4 0 0 1-1.1 6.5A3.5 3.5 0 0 1 12 19M6 5c0 2 1 3 3 3m-5 3.3c1.5-.5 3-.2 4 1m-3 5.5c.6-1.5 1.7-2.1 3-2.1M18 5c0 2-1 3-3 3m5 3.3c-1.5-.5-3-.2-4 1m3 5.5c-.6-1.5-1.7-2.1-3-2.1"/>
+  </symbol>
+  <symbol id="icon-droplet" viewBox="0 0 24 24">
+    <path d="M12 2c-1.7 3.3-7 8-7 13a7 7 0 0 0 14 0c0-5-5.3-9.7-7-13Zm-4 13a4 4 0 0 0 4 4"/>
+  </symbol>
+  <symbol id="icon-warning" viewBox="0 0 24 24">
+    <path fill="currentColor" stroke="none" fill-rule="evenodd" d="M10.4 4a1.8 1.8 0 0 1 3.2 0l8 14a1.8 1.8 0 0 1-1.6 2.7H4a1.8 1.8 0 0 1-1.6-2.7zM11 8v5h2V8zm0 7v2h2v-2z"/>
+  </symbol>
+  <symbol id="icon-trend" viewBox="0 0 24 24">
+    <path d="m3 18 7-7 4 4 7-9m-6 0h6v6"/>
+  </symbol>
+  <symbol id="icon-bulb" viewBox="0 0 24 24">
+    <path d="M9 18v-2c0-1-3-2.4-3-6a6 6 0 1 1 12 0c0 3.6-3 5-3 6v2Zm1 4h4M12 1v1M3 4l2 2M1 11h2m18 0h2m-4-5 2-2"/>
+  </symbol>
+  <symbol id="icon-thermometer" viewBox="0 0 24 24">
+    <path d="M9 14V5a3 3 0 0 1 6 0v9a5 5 0 1 1-6 0ZM12 8v8m5-9h3m-3 4h2"/>
+    <circle cx="12" cy="17.5" r="1.5" fill="currentColor" stroke="none"/>
+  </symbol>
+  <symbol id="icon-flask" viewBox="0 0 24 24">
+    <path d="M8 3h8m-6 0v7l-5 8a2 2 0 0 0 1.7 3h10.6a2 2 0 0 0 1.7-3l-5-8V3M8.3 14h7.4m-4 3h.1"/>
+  </symbol>
+  <symbol id="icon-particles" viewBox="0 0 24 24">
+    <path d="M4 6h.1M11 4h.1M18 5h.1M7 10h.1M15 9h.1M20 12h.1M3 14h.1M10 15h.1M16 14h.1M6 20h.1M13 20h.1M19 19h.1" stroke-width="2.7"/>
+  </symbol>
+  <symbol id="icon-fan" viewBox="0 0 24 24">
+    <path fill="currentColor" stroke="none" d="M12 2c4.5 0 5.6 4.4 3.4 6.7a4.4 4.4 0 0 0-5.3-.7C8.5 6 8.5 2 12 2ZM3 16c0-3 2.7-4.7 4.9-4.1a4.4 4.4 0 0 0 2.1 4.6C9.8 20 3 21 3 16Zm13-3.5c3-1.3 6.1.7 5.7 3.9-.4 4-5.6 4.8-7.7.6a4.4 4.4 0 0 0 2-4.5Z"/>
+    <circle cx="12" cy="12" r="2.5" fill="currentColor" stroke="none"/>
+  </symbol>
+  <symbol id="icon-pump" viewBox="0 0 24 24">
+    <path d="M8 3h8m-4 0v4M2 10h3m-3 7h3m14-7h3m-3 7h3M5 9h3l2-2h4l2 2h3v9h-3l-2 2h-4l-2-2H5Z"/>
+    <path d="m13 10-3 4h4l-3 4"/>
+  </symbol>
+  <symbol id="icon-details" viewBox="0 0 24 24">
+    <circle cx="10.5" cy="10.5" r="7.5"/>
+    <path d="m16 16 5 5M6 12l3-3 2 2 3-3m-3 0h3v3"/>
+  </symbol>
+  <symbol id="icon-play" viewBox="0 0 24 24">
+    <path d="M6 4.6v14.8c0 .9 1 1.5 1.8 1l12.4-7.4a1.2 1.2 0 0 0 0-2L7.8 3.6A1.2 1.2 0 0 0 6 4.6Z" fill="currentColor" stroke="none"/>
+  </symbol>
+  <symbol id="icon-stop" viewBox="0 0 24 24">
+    <rect x="5" y="5" width="14" height="14" rx="2" fill="currentColor" stroke="none"/>
+  </symbol>
+  <symbol id="icon-bell" viewBox="0 0 24 24">
+    <path d="M12 3V2m-3 18a3 3 0 0 0 6 0"/>
+    <path d="M12 3c-4 0-6 3.2-6 6.8 0 4-1.5 5.8-3 7.3v1.4h18v-1.4c-1.5-1.5-3-3.3-3-7.3C18 6.2 16 3 12 3Z" fill="currentColor" stroke="none"/>
+  </symbol>
+</svg>
+<header>
+  <div class="brand">
+    <span class="brand-mark" aria-hidden="true"></span>
+    <h1>Aqua<span>Twin</span> <small>5G</small></h1><p>Hệ thống giám sát ao nuôi thông minh</p>
+  </div>
+  <div class="header-status">
+    <div class="telemetry" aria-label="Trạng thái thiết bị">
+      <span><svg class="icon" aria-hidden="true"><use href="#icon-signal"/></svg><b>5G</b></span>
+      <span>
+        <svg class="icon" aria-hidden="true"><use href="#icon-pin"/></svg>
+        <span class="telemetry-readout"><b>GPS</b><small id="header-gps">Mô phỏng</small></span>
+      </span>
+      <span>
+        <svg class="icon icon-brand-green" aria-hidden="true"><use href="#icon-solar"/></svg>
+        <span class="telemetry-readout"><b>Nguồn</b><small id="header-charge">Chưa có số đo</small></span>
+      </span>
+      <span class="telemetry-battery" aria-label="Mức pin Pi 1">
+        <svg class="icon" viewBox="0 0 24 16" aria-hidden="true">
+          <rect x="1.5" y="2" width="19" height="12" rx="2"/>
+          <path d="M23 6v4"/>
+          <rect id="header-battery-fill" x="4" y="4.5" width="0" height="7" rx="1"/>
+        </svg>
+        <b id="header-battery">—</b>
+      </span>
+      <span id="station-link">Bản demo</span>
+    </div>
+    <div class="clock"><span id="clock-date"></span><strong id="clock-time"></strong></div>
+  </div>
+</header>
+<nav id="page-nav" class="page-nav" aria-label="Các trang AquaTwin" hidden>
+  <a href="#tong-quan" aria-current="page">Tổng quan</a>
+  <a href="#ban-do">Bản đồ ao</a>
+  <a href="#chat-luong-nuoc">Chất lượng nước</a>
+  <a href="#camera-pi">Camera</a>
+  <a href="#can-bang">Cân bằng quả cầu</a>
+  <a href="#thiet-bi">Thiết bị</a>
+  <a href="#luu-luong">Lưu lượng dữ liệu</a>
+</nav>
+<main>
+  <div id="overview">
+    <section class="panel reading-section">
+      <div class="section-head"><h2><svg class="icon" aria-hidden="true"><use href="#icon-water"/></svg>Thông số môi trường</h2><small id="measurement-source">Đang chờ mẫu</small></div>
+      <div class="cards">
+        <div id="cards"></div>
+        <article class="card battery-card">
+          <h2 class="metric-heading"><svg class="icon icon-brand-green" aria-hidden="true"><use href="#icon-battery"/></svg><span>Mức pin</span></h2>
+          <p id="battery-value" class="value">—</p>
+          <meter id="battery-meter" min="0" max="100" aria-label="Mức pin Pi 1" hidden></meter>
+          <p id="battery-status" class="details">Chưa có số đo</p>
+        </article>
+      </div>
+    </section>
+    <section class="panel map-panel">
+      <div class="section-head">
+        <h2><a href="#ban-do"><svg class="icon icon-green" aria-hidden="true"><use href="#icon-pin"/></svg><span id="gps-map-title">Bản đồ ao nuôi</span></a></h2>
+        <small id="pond-area">Đang tải bản đồ</small>
+      </div>
+      <div class="map-frame">
+        <canvas id="gps-map" role="img" aria-label="Bản đồ ao nhìn từ trên xuống với vị trí Pi 1 và vệt di chuyển"></canvas>
+        <a class="map-expand" href="#ban-do" aria-label="Bản đồ ao nuôi, mở chế độ xem riêng" title="Mở bản đồ riêng">
+          <svg class="icon icon-green" aria-hidden="true"><use href="#icon-pin"/></svg>Bản đồ ao nuôi
+        </a>
+        <div class="map-overlay" id="map-overlay">
+          <h3>Chú giải bản đồ</h3>
+          <p id="gps-status" class="details" role="status">Đang chờ vị trí GPS…</p>
+          <p id="compass-status" class="details">Đang chờ góc la bàn…</p>
+          <p id="magnetic-vector-key" class="details" hidden>↗ Vectơ từ trường</p>
+          <p class="details map-legend"><span class="legend-pi">Pi 1</span><span class="legend-trail">Vệt di chuyển</span><span id="gps-shore" class="legend-shore">Đường bờ</span></p>
+        </div>
+      </div>
+    </section>
+    <section class="panel forecast-panel">
+      <div class="section-head"><h2><svg class="icon" aria-hidden="true"><use href="#icon-brain"/></svg>Kết quả dự đoán</h2><small>Kịch bản mô phỏng</small></div>
+      <div class="forecast">
+        <dl class="forecast-numbers">
+          <div><dt><svg class="icon" aria-hidden="true"><use href="#icon-droplet"/></svg>DO 30 phút tới</dt><dd id="forecast-do">—</dd></div>
+          <div><dt><svg class="icon icon-yellow" aria-hidden="true"><use href="#icon-warning"/></svg>Nguy cơ thiếu oxy</dt><dd id="forecast-risk-summary" class="forecast-risk">—</dd></div>
+          <div><dt><svg class="icon" aria-hidden="true"><use href="#icon-water"/></svg>Chất lượng nước</dt><dd id="forecast-quality" class="forecast-risk" title="Trạng thái mô phỏng dựa trên DO dự báo">—</dd></div>
+          <div><dt><svg class="icon" aria-hidden="true"><use href="#icon-trend"/></svg>Xu hướng</dt><dd id="forecast-trend">—</dd></div>
+        </dl>
+        <section class="forecast-gauge">
+          <h3>Nguy cơ thiếu oxy</h3>
+          <div class="gauge-arc" aria-hidden="true"><span id="forecast-needle" class="gauge-needle" hidden></span></div>
+          <strong id="forecast-risk" class="forecast-risk">—</strong>
+        </section>
+        <section class="forecast-chart">
+          <h3>Xu hướng DO (mg/L)</h3>
+          <canvas id="forecast-chart" role="img" aria-label="Xu hướng DO mô phỏng trong 60 phút gần nhất"></canvas>
+        </section>
+      </div>
+      <p id="demo-alert" class="details" role="status">
+        <svg class="icon icon-yellow" aria-hidden="true"><use href="#icon-bulb"/></svg>
+        <span><strong>Khuyến nghị:</strong> <span id="demo-alert-text">Đang tải kịch bản DO…</span></span>
+      </p>
+    </section>
+    <section class="panel camera-panel">
+      <div class="camera-frame">
+        <img id="camera" width="640" height="480" alt="Luồng hình ảnh trực tiếp từ camera Pi 1" hidden>
+        <div class="camera-empty">
+          <p class="details"><svg class="icon icon-green" aria-hidden="true"><use href="#icon-video"/></svg>Ảnh minh họa</p>
+        </div>
+        <div class="section-head camera-overlay">
+          <h2><a href="#camera-pi"><svg class="icon" aria-hidden="true"><use href="#icon-video"/></svg>Camera Pi 1</a></h2>
+          <small id="camera-live" role="status">Bản demo</small>
+        </div>
+      </div>
+      <section class="balance-frame" aria-labelledby="balance-title">
+        <h2 id="balance-title"><a href="#can-bang">Cân bằng quả cầu</a></h2>
+        <div class="balance-scene" aria-hidden="true">
+          <div class="balance-sky"></div>
+          <span class="balance-air">Không khí</span>
+          <span class="balance-water">Nước</span>
+          <div class="balance-sphere">
+            <div id="balance-axis">
+              <span class="balance-meridian"></span>
+              <span class="balance-latitudes"></span>
+              <span class="balance-equator"></span>
+            </div>
+          </div>
+        </div>
+        <p id="balance-status" role="status">Tư thế minh họa</p>
+      </section>
+    </section>
+    <section class="panel device-panel">
+      <div class="section-head"><h2><a href="#thiet-bi">Điều khiển thiết bị</a></h2><a class="traffic-link" href="#luu-luong">Lưu lượng dữ liệu</a><small>Mô phỏng</small></div>
+      <div class="device-controls">
+        <span><svg class="icon" aria-hidden="true"><use href="#icon-fan"/></svg>Sục khí <strong id="aerator-state">OFF</strong></span>
+        <button type="button" aria-pressed="false" data-device="Bơm tuần hoàn"><svg class="icon" aria-hidden="true"><use href="#icon-pump"/></svg>Bơm tuần hoàn <strong class="action-label">STANDBY</strong></button>
+      </div>
+      <div class="demo-actions">
+        <button type="button" data-open-quality="chart"><svg class="icon action-icon" aria-hidden="true"><use href="#icon-details"/></svg>Xem chi tiết</button>
+        <button type="button" aria-pressed="false" data-device="Sục khí"><svg class="icon action-icon" aria-hidden="true"><use href="#icon-play"/></svg><span class="action-label">Bật sục khí</span></button>
+        <button type="button" data-open-quality="forecast"><svg class="icon action-icon" aria-hidden="true"><use href="#icon-bell"/></svg>Cảnh báo</button>
+      </div>
+    </section>
+  </div>
+  <div id="chart-panel" hidden>
+    <div class="page-heading">
+      <h2 id="quality-heading" tabindex="-1">Chất lượng nước</h2>
+      <div id="quality-tabs" class="quality-tabs" role="group" aria-label="Nội dung chất lượng nước">
+        <button type="button" data-quality="chart" aria-controls="quality-chart" aria-pressed="true">Biểu đồ</button>
+        <button type="button" data-quality="table" aria-controls="quality-table" aria-pressed="false">Bảng số liệu</button>
+        <button type="button" data-quality="forecast" aria-controls="quality-forecast" aria-pressed="false">Dự báo DO</button>
+      </div>
+    </div>
+    <section id="quality-chart" class="panel chart-section">
+      <div class="controls"><h2>Diễn biến chỉ số</h2><label>Chỉ số <select id="metric"></select></label></div>
+      <canvas id="chart" role="img" aria-label="Biểu đồ diễn biến chỉ số"></canvas>
+    </section>
+    <section id="quality-table" class="panel" hidden>
+      <h2>Tám mẫu gần nhất</h2>
+      <div class="table-wrap"><table><thead><tr id="head"></tr></thead><tbody id="rows"></tbody></table></div>
+    </section>
+    <div id="quality-forecast" hidden></div>
+  </div>
+  <section id="devices-page" class="panel" hidden>
+    <h2>Thiết bị Pi 1</h2>
+    <dl class="device-status">
+      <div><dt>Kết nối</dt><dd id="device-station">Đang kiểm tra</dd></div>
+      <div><dt>Mẫu môi trường gần nhất</dt><dd id="device-latest">—</dd></div>
+      <div><dt>GPS</dt><dd id="device-gps">Đang chờ</dd></div>
+      <div><dt>La bàn</dt><dd id="device-compass">Đang chờ</dd></div>
+      <div><dt>Camera</dt><dd id="device-camera">Đang kết nối</dd></div>
+      <div><dt>Pin và sạc</dt><dd id="device-power">Chưa có số đo</dd></div>
+    </dl>
+  </section>
+  <section id="traffic-page" class="panel" hidden>
+    <h2>Lưu lượng dữ liệu</h2>
+    <p class="details">Thống kê lưu lượng chỉ có khi dashboard kết nối với bộ nhận.</p>
+    <dl class="device-status">
+      <div><dt>Tốc độ nhận trung bình (60 giây)</dt><dd id="traffic-rate">—</dd></div>
+      <div><dt>Dữ liệu đã nhận</dt><dd id="traffic-bytes">—</dd></div>
+      <div><dt>Yêu cầu đã nhận</dt><dd id="traffic-messages">—</dd></div>
+    </dl>
+    <p id="traffic-status" class="details" role="status">Bản demo tĩnh · Không có dữ liệu lưu lượng</p>
+    <div class="table-wrap" hidden>
+      <table aria-label="Lưu lượng theo luồng">
+        <thead><tr><th scope="col">Luồng</th><th scope="col">Tốc độ (60 giây)</th><th scope="col">Yêu cầu (60 giây)</th><th scope="col">Tổng dữ liệu</th><th scope="col">Tổng yêu cầu</th><th scope="col">Lần nhận cuối</th></tr></thead>
+        <tbody id="traffic-rows"></tbody>
+      </table>
+    </div>
+  </section>
+</main>
+<script src="./dashboard.js"></script>
+</body>
+</html>
