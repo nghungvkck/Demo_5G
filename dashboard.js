@@ -1,4 +1,4 @@
-const groups = [
+const metrics = [
   ["PT1000", "Nhiệt độ nước", "water_temp_c", "°C"],
   ["pH BNC", "Độ pH", "ph", ""],
   ["Mô phỏng", "Oxy hòa tan (DO)", "sim_do_mg_l", "mg/L"],
@@ -6,19 +6,23 @@ const groups = [
   ["EC/TDS", "Độ dẫn điện", "ec_ms_cm", "mS/cm"],
   ["SHT31", "Độ ẩm không khí", "air_humidity_pct", "%"],
 ];
-const extras = [
-  ["", "TDS ước tính", "tds_mg_l_estimate", "mg/L"],
-  ["", "Độ mặn giả lập", "salinity_practical_simulated", ""],
-  ["", "Nhiệt độ không khí", "air_temp_c", "°C"],
-];
-const metrics = [...groups, ...extras];
 const overviewLabels = {
   water_temp_c: ["thermometer", "Nhiệt độ nước"],
   ph: ["flask", "pH"],
   turbidity_ntu: ["particles", "Độ đục"],
-  ec_ms_cm: ["water", "EC"],
+  ec_ms_cm: ["water", "Độ dẫn EC"],
+  air_humidity_pct: ["water", "Độ ẩm"],
 };
-const overviewMetrics = groups.filter(([, , key]) => key in overviewLabels);
+const overviewMetrics = metrics.filter(([, , key]) => key in overviewLabels);
+// Illustrative display ranges for the demo.
+const overviewRanges = {
+  water_temp_c: [25, 30],
+  ph: [6.5, 8.5],
+  turbidity_ntu: [5, 30],
+  ec_ms_cm: [.5, 1.5],
+  air_humidity_pct: [60, 85],
+};
+const lowOxygenThreshold = 4.5;
 const metricColors = {
   water_temp_c: "#64eaf6",
   ph: "#d2b2ff",
@@ -26,9 +30,6 @@ const metricColors = {
   turbidity_ntu: "#ffdb79",
   ec_ms_cm: "#70ddff",
   air_humidity_pct: "#67ecd5",
-  tds_mg_l_estimate: "#ff9fbe",
-  salinity_practical_simulated: "#a9b6ff",
-  air_temp_c: "#ffa293",
 };
 const format = new Intl.NumberFormat("vi-VN", { maximumFractionDigits: 2 });
 const date = new Intl.DateTimeFormat("vi-VN", { dateStyle: "short", timeStyle: "medium", timeZone: "Asia/Ho_Chi_Minh" });
@@ -141,15 +142,18 @@ function drawForecastTrend(timestamp) {
   }
 }
 
+const demoStartedAt = performance.now();
+
 function renderForecast(latest) {
   const sampleTime = Date.parse(latest?.timestamp);
   // Start the no-data demo at a phase with medium oxygen risk.
-  const demoTimestamp = 24 * 60000;
+  const demoMinutes = 24 + Math.floor((performance.now() - demoStartedAt) / 2000);
+  const demoTimestamp = demoMinutes * 60000;
   const timestamp = Number.isFinite(sampleTime) ? sampleTime : demoTimestamp;
   const current = simulatedDo(timestamp);
   const future = simulatedDo(timestamp + 30 * 60000);
   const change = future - current;
-  const level = future < 4.5 ? "high" : future < 5 ? "medium" : "low";
+  const level = future < lowOxygenThreshold ? "high" : future < 5 ? "medium" : "low";
   const riskLabel = {high: "Cao", medium: "Trung bình", low: "Thấp"}[level];
   byId("forecast-do").textContent = format.format(future) + " mg/L";
   for (const id of ["forecast-risk", "forecast-risk-summary"]) {
@@ -168,6 +172,10 @@ function renderForecast(latest) {
   byId("demo-alert-text").textContent = level === "high"
     ? "Chuẩn bị sục khí trong kịch bản."
     : level === "medium" ? "Sẵn sàng sục khí trong kịch bản." : "Tiếp tục theo dõi DO.";
+  if (autoDevices.getAttribute("aria-pressed") === "true") {
+    const active = level === "high";
+    for (const button of deviceButtons) setDevice(button, active);
+  }
   drawForecastTrend(timestamp);
 }
 
@@ -198,7 +206,14 @@ function draw() {
   context.fillStyle = "#b6d8db";
   const valueTitle = unit ? "Giá trị (" + unit + ")" : "Giá trị";
   canvas.setAttribute("aria-label", label + " · " + valueTitle + " theo thời gian (UTC+7) · " + points.length + " mẫu");
+  // Show the upper demo limit, or the lower limit for dissolved oxygen.
+  const threshold = key === "sim_do_mg_l" ? lowOxygenThreshold : overviewRanges[key]?.[1];
+  const thresholdLabel = threshold === undefined ? ""
+    : ["Ngưỡng " + (key === "sim_do_mg_l" ? "dưới" : "trên") + " (demo):", format.format(threshold), unit]
+      .filter(Boolean).join(" ");
+  if (thresholdLabel) canvas.setAttribute("aria-label", canvas.getAttribute("aria-label") + " · " + thresholdLabel);
   const readings = points.map(point => point[1]);
+  if (threshold !== undefined) readings.push(threshold);
   const minimum = readings.length ? Math.min(...readings) : 0;
   const maximum = readings.length ? Math.max(...readings) : 1;
   const padding = (maximum - minimum) * .1 || Math.max(Math.abs(maximum) * .05, .01);
@@ -206,6 +221,7 @@ function draw() {
   const high = maximum + padding;
   const left = 76, right = width - 12, top = 15, bottom = height - 54;
   const xFor = time => left + (time - start) * (right - left) / duration;
+  const yFor = reading => bottom - (reading - low) / (high - low) * (bottom - top);
   context.textAlign = "right";
   for (let index = 0; index <= 4; index++) {
     const y = top + (bottom - top) * index / 4;
@@ -214,7 +230,7 @@ function draw() {
     context.moveTo(left, y);
     context.lineTo(right, y);
     context.stroke();
-    if (points.length) context.fillText(format.format(high - (high - low) * index / 4), left - 8, y + 4);
+    if (readings.length) context.fillText(format.format(high - (high - low) * index / 4), left - 8, y + 4);
   }
 
   const crossesMidnight = clockDate.format(start) !== clockDate.format(start + duration);
@@ -240,10 +256,24 @@ function draw() {
   context.lineTo(right, bottom);
   context.stroke();
 
+  if (thresholdLabel) {
+    const y = yFor(threshold);
+    context.save();
+    context.strokeStyle = context.fillStyle = "#ff626b";
+    context.setLineDash([6, 4]);
+    context.beginPath();
+    context.moveTo(left, y);
+    context.lineTo(right, y);
+    context.stroke();
+    context.textAlign = "right";
+    context.fillText(thresholdLabel, right - 4, y - 6);
+    context.restore();
+  }
+
   if (points.length) {
     const coordinates = points.map(([time, reading]) => [
       xFor(time),
-      bottom - (reading - low) / (high - low) * (bottom - top),
+      yFor(reading),
     ]);
     context.strokeStyle = metricColors[key];
     context.lineWidth = 2;
@@ -317,10 +347,8 @@ function render() {
     const reading = element("p", value(latest, key), "value");
     if (unit && Number.isFinite(latest?.[key])) reading.append(" ", element("span", unit, "metric-unit"));
     card.append(heading, reading);
-    let details = Number.isFinite(latest?.[key]) ? "" : "Chưa có số đo";
-    if (key === "ec_ms_cm" && Number.isFinite(latest?.[extras[1][2]])) {
-      details = "Độ mặn mô phỏng · " + value(latest, extras[1][2]);
-    }
+    const range = overviewRanges[key].map(bound => format.format(bound)).join("–");
+    let details = [range, unit].filter(Boolean).join(" ");
     const trend = key === "water_temp_c" ? metricTrend(key) : null;
     if (trend) {
       card.append(trend.graph);
@@ -842,20 +870,32 @@ function previewTrack(outline) {
   });
 }
 
-for (const button of document.querySelectorAll("[data-device]")) {
-  button.addEventListener("click", () => {
-    const active = button.getAttribute("aria-pressed") !== "true";
-    button.setAttribute("aria-pressed", String(active));
-    const aerator = button.dataset.device === "Sục khí";
-    button.querySelector(".action-label").textContent = aerator
-      ? (active ? "Tắt sục khí" : "Bật sục khí")
-      : (active ? "ON" : "STANDBY");
-    if (aerator) {
-      byId("aerator-state").textContent = active ? "ON" : "OFF";
-      button.querySelector("use").setAttribute("href", active ? "#icon-stop" : "#icon-play");
-    }
-  });
+const deviceButtons = [...document.querySelectorAll("[data-device]")];
+const autoDevices = byId("auto-devices");
+const manualDevices = byId("manual-devices");
+
+function setDevice(button, active) {
+  button.setAttribute("aria-pressed", String(active));
+  const inactiveLabel = button.dataset.device === "Sục khí" ? "OFF" : "STANDBY";
+  button.querySelector(".action-label").textContent = active ? "ON" : inactiveLabel;
 }
+
+for (const button of deviceButtons) {
+  button.addEventListener("click", () => setDevice(button, button.getAttribute("aria-pressed") !== "true"));
+}
+function setAutomaticMode(active) {
+  if ((autoDevices.getAttribute("aria-pressed") === "true") === active) return;
+  autoDevices.setAttribute("aria-pressed", String(active));
+  manualDevices.setAttribute("aria-pressed", String(!active));
+  for (const button of deviceButtons) {
+    button.disabled = active;
+    if (!active) setDevice(button, false);
+  }
+  renderForecast(samples.at(-1));
+}
+
+autoDevices.addEventListener("click", () => setAutomaticMode(true));
+manualDevices.addEventListener("click", () => setAutomaticMode(false));
 const overview = byId("overview");
 const forecastPanel = overview.querySelector(".forecast-panel");
 const forecastHome = document.createComment("forecast panel");
@@ -876,34 +916,16 @@ function selectQualityTab(tab) {
   renderForecast(samples.at(-1));
 }
 
-function updateDevices() {
-  if (byId("devices-page").hidden) return;
-  byId("device-station").textContent = byId("station-link").textContent;
-  const latest = samples.at(-1);
-  byId("device-latest").textContent = latest
-    ? moment(latest.timestamp) + (latest.simulated ? " · Mô phỏng" : "")
-    : "Chưa có mẫu";
-  byId("device-gps").textContent = byId("header-gps").textContent;
-  byId("device-compass").textContent = currentHeading() === null
-    ? "Chưa có góc hướng mới" : byId("compass-status").textContent;
-  byId("device-camera").textContent = byId("camera-live").textContent;
-  byId("device-power").textContent = [
-    byId("header-battery").textContent, byId("header-charge").textContent,
-  ].join(" · ");
-}
-
-const overviewViews = {"#ban-do": "map", "#camera-pi": "camera", "#can-bang": "balance"};
+const overviewViews = {"#ban-do": "map", "#camera-pi": "camera"};
 
 function showPage() {
   const page = pageLinks.some(link => link.hash === location.hash) ? location.hash : "#tong-quan";
   byId("page-nav").hidden = page === "#tong-quan";
   const quality = page === "#chat-luong-nuoc";
-  const devices = page === "#thiet-bi";
   const traffic = page === "#luu-luong";
-  overview.hidden = quality || devices || traffic;
+  overview.hidden = quality || traffic;
   overview.dataset.view = overviewViews[page] ?? "overview";
   byId("chart-panel").hidden = !quality;
-  byId("devices-page").hidden = !devices;
   byId("traffic-page").hidden = !traffic;
   for (const link of pageLinks) {
     if (link.hash === page) link.setAttribute("aria-current", "page");
@@ -919,7 +941,6 @@ function showPage() {
     if (forecastPanel.parentElement !== overview) forecastHome.after(forecastPanel);
     drawGps();
     renderForecast(samples.at(-1));
-    updateDevices();
   }
   focusQuality = false;
 }
@@ -927,13 +948,11 @@ function showPage() {
 for (const button of qualityButtons) {
   button.addEventListener("click", () => selectQualityTab(button.dataset.quality));
 }
-for (const button of document.querySelectorAll("[data-open-quality]")) {
-  button.addEventListener("click", () => {
-    qualityTab = button.dataset.openQuality;
-    focusQuality = true;
-    location.hash = "#chat-luong-nuoc";
-  });
-}
+byId("open-forecast").addEventListener("click", () => {
+  qualityTab = "forecast";
+  focusQuality = true;
+  location.hash = "#chat-luong-nuoc";
+});
 byId("cards").addEventListener("click", event => {
   const button = event.target.closest("[data-chart-key]");
   if (!button) return;
@@ -941,6 +960,14 @@ byId("cards").addEventListener("click", event => {
   qualityTab = "chart";
   focusQuality = true;
   location.hash = "#chat-luong-nuoc";
+});
+gpsMap.addEventListener("click", () => {
+  if (overview.dataset.view === "overview") location.hash = "#ban-do";
+});
+overview.querySelector(".camera-frame").addEventListener("click", event => {
+  if (overview.dataset.view === "overview" && !event.target.closest("a")) {
+    location.hash = "#camera-pi";
+  }
 });
 window.addEventListener("hashchange", showPage);
 showPage();
@@ -956,7 +983,8 @@ function updateClock() {
   const now = new Date();
   byId("clock-date").textContent = clockDate.format(now);
   byId("clock-time").textContent = clockTime.format(now);
-  updateDevices();
 }
 updateClock();
 setInterval(updateClock, 1000);
+
+setInterval(() => renderForecast(samples.at(-1)), 2000);

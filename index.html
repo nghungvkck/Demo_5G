@@ -61,20 +61,6 @@
     <path d="M8 3h8m-4 0v4M2 10h3m-3 7h3m14-7h3m-3 7h3M5 9h3l2-2h4l2 2h3v9h-3l-2 2h-4l-2-2H5Z"/>
     <path d="m13 10-3 4h4l-3 4"/>
   </symbol>
-  <symbol id="icon-details" viewBox="0 0 24 24">
-    <circle cx="10.5" cy="10.5" r="7.5"/>
-    <path d="m16 16 5 5M6 12l3-3 2 2 3-3m-3 0h3v3"/>
-  </symbol>
-  <symbol id="icon-play" viewBox="0 0 24 24">
-    <path d="M6 4.6v14.8c0 .9 1 1.5 1.8 1l12.4-7.4a1.2 1.2 0 0 0 0-2L7.8 3.6A1.2 1.2 0 0 0 6 4.6Z" fill="currentColor" stroke="none"/>
-  </symbol>
-  <symbol id="icon-stop" viewBox="0 0 24 24">
-    <rect x="5" y="5" width="14" height="14" rx="2" fill="currentColor" stroke="none"/>
-  </symbol>
-  <symbol id="icon-bell" viewBox="0 0 24 24">
-    <path d="M12 3V2m-3 18a3 3 0 0 0 6 0"/>
-    <path d="M12 3c-4 0-6 3.2-6 6.8 0 4-1.5 5.8-3 7.3v1.4h18v-1.4c-1.5-1.5-3-3.3-3-7.3C18 6.2 16 3 12 3Z" fill="currentColor" stroke="none"/>
-  </symbol>
 </svg>
 <header>
   <div class="brand">
@@ -110,8 +96,6 @@
   <a href="#ban-do">Bản đồ ao</a>
   <a href="#chat-luong-nuoc">Chất lượng nước</a>
   <a href="#camera-pi">Camera</a>
-  <a href="#can-bang">Cân bằng quả cầu</a>
-  <a href="#thiet-bi">Thiết bị</a>
   <a href="#luu-luong">Lưu lượng dữ liệu</a>
 </nav>
 <main>
@@ -120,12 +104,6 @@
       <div class="section-head"><h2><svg class="icon" aria-hidden="true"><use href="#icon-water"/></svg>Thông số môi trường</h2><small id="measurement-source">Đang chờ mẫu</small></div>
       <div class="cards">
         <div id="cards"></div>
-        <article class="card battery-card">
-          <h2 class="metric-heading"><svg class="icon icon-brand-green" aria-hidden="true"><use href="#icon-battery"/></svg><span>Mức pin</span></h2>
-          <p id="battery-value" class="value">—</p>
-          <meter id="battery-meter" min="0" max="100" aria-label="Mức pin Pi 1" hidden></meter>
-          <p id="battery-status" class="details">Chưa có số đo</p>
-        </article>
       </div>
     </section>
     <section class="panel map-panel">
@@ -164,6 +142,7 @@
         <section class="forecast-chart">
           <h3>Xu hướng DO (mg/L)</h3>
           <canvas id="forecast-chart" role="img" aria-label="Xu hướng DO mô phỏng trong 60 phút gần nhất"></canvas>
+          <button id="open-forecast" class="forecast-chart-button" type="button" aria-label="Mở dự báo DO trong trang Chất lượng nước"></button>
         </section>
       </div>
       <p id="demo-alert" class="details" role="status">
@@ -183,7 +162,7 @@
         </div>
       </div>
       <section class="balance-frame" aria-labelledby="balance-title">
-        <h2 id="balance-title"><a href="#can-bang">Cân bằng quả cầu</a></h2>
+        <h2 id="balance-title">Cân bằng quả cầu</h2>
         <div class="balance-scene" aria-hidden="true">
           <div class="balance-sky"></div>
           <span class="balance-air">Không khí</span>
@@ -200,15 +179,14 @@
       </section>
     </section>
     <section class="panel device-panel">
-      <div class="section-head"><h2><a href="#thiet-bi">Điều khiển thiết bị</a></h2><a class="traffic-link" href="#luu-luong">Lưu lượng dữ liệu</a><small>Mô phỏng</small></div>
-      <div class="device-controls">
-        <span><svg class="icon" aria-hidden="true"><use href="#icon-fan"/></svg>Sục khí <strong id="aerator-state">OFF</strong></span>
-        <button type="button" aria-pressed="false" data-device="Bơm tuần hoàn"><svg class="icon" aria-hidden="true"><use href="#icon-pump"/></svg>Bơm tuần hoàn <strong class="action-label">STANDBY</strong></button>
+      <div class="section-head"><h2>Điều khiển thiết bị</h2><a class="traffic-link" href="#luu-luong">Lưu lượng dữ liệu</a><small>Mô phỏng</small></div>
+      <div class="device-controls" role="group" aria-label="Chế độ điều khiển">
+        <button type="button" id="manual-devices" aria-pressed="true">Thủ công</button>
+        <button type="button" id="auto-devices" aria-pressed="false">Tự động</button>
       </div>
       <div class="demo-actions">
-        <button type="button" data-open-quality="chart"><svg class="icon action-icon" aria-hidden="true"><use href="#icon-details"/></svg>Xem chi tiết</button>
-        <button type="button" aria-pressed="false" data-device="Sục khí"><svg class="icon action-icon" aria-hidden="true"><use href="#icon-play"/></svg><span class="action-label">Bật sục khí</span></button>
-        <button type="button" data-open-quality="forecast"><svg class="icon action-icon" aria-hidden="true"><use href="#icon-bell"/></svg>Cảnh báo</button>
+        <button type="button" aria-pressed="false" data-device="Sục khí"><svg class="icon action-icon" aria-hidden="true"><use href="#icon-fan"/></svg>Sục khí <strong class="action-label">OFF</strong></button>
+        <button type="button" aria-pressed="false" data-device="Bơm tuần hoàn"><svg class="icon action-icon" aria-hidden="true"><use href="#icon-pump"/></svg>Bơm tuần hoàn <strong class="action-label">STANDBY</strong></button>
       </div>
     </section>
   </div>
@@ -231,17 +209,6 @@
     </section>
     <div id="quality-forecast" hidden></div>
   </div>
-  <section id="devices-page" class="panel" hidden>
-    <h2>Thiết bị Pi 1</h2>
-    <dl class="device-status">
-      <div><dt>Kết nối</dt><dd id="device-station">Đang kiểm tra</dd></div>
-      <div><dt>Mẫu môi trường gần nhất</dt><dd id="device-latest">—</dd></div>
-      <div><dt>GPS</dt><dd id="device-gps">Đang chờ</dd></div>
-      <div><dt>La bàn</dt><dd id="device-compass">Đang chờ</dd></div>
-      <div><dt>Camera</dt><dd id="device-camera">Đang kết nối</dd></div>
-      <div><dt>Pin và sạc</dt><dd id="device-power">Chưa có số đo</dd></div>
-    </dl>
-  </section>
   <section id="traffic-page" class="panel" hidden>
     <h2>Lưu lượng dữ liệu</h2>
     <p class="details">Thống kê lưu lượng chỉ có khi dashboard kết nối với bộ nhận.</p>
